@@ -5,8 +5,15 @@ from pathlib import Path
 import sys
 
 URL = "https://www.kinepolis.be/nl/films/dune-part-three/HO00013472/"
-DATUM = ["za 16 jan"]
-#DATUM = ["di 5 jan"]
+DATUM = [{
+            'datum': "di 5 jan", 
+            'notificatie': "gedraait"
+        },{
+            'datum': "za 16 jan", 
+            'notificatie': "gevonden voorstelling voor za 16 jan"
+        }
+]
+
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "dune-kinepolis-check-9821")
 
 def get_state_path() -> Path:
@@ -46,7 +53,7 @@ STATE_PATH = get_state_path()
 print(f"[DEBUG] State-pad: {STATE_PATH} (gevonden: {STATE_PATH.exists()})")
 
 def check_voorstellingen():
-    gevonden = False
+    gevonden = []
     with sync_playwright() as p:
         browser = p.chromium.launch(
             channel="chrome",
@@ -102,8 +109,11 @@ def check_voorstellingen():
         try:
             page.get_by_role("button", name="Bekijk voorstellingsuren").click(timeout=15000)
             page.get_by_role("button", name="Scroll next").click(click_count=5)
-            tab = page.get_by_role("tab", name=DATUM[0])
-            gevonden = tab and tab.count() > 0
+            for zoek in DATUM:
+                tab = page.get_by_role("tab", name=zoek["datum"])
+                if tab and tab.count() > 0:
+                    gevonden.append(zoek["notificatie"])
+                
         except Exception as e:
             page.screenshot(path="error_screenshot.png", full_page=True)
             print("Pagina titel was:", page.title())
@@ -113,13 +123,13 @@ def check_voorstellingen():
             context.close()
             browser.close()
 
-    if gevonden:
-        bericht = f"Nieuwe voorstellingen gevonden op Kinepolis ({DATUM[0]})!"
+    if len(gevonden) > 0:
+        bericht = f"Resultaat Kinepolis Dune Part Three Check ({','.join(gevonden)})!"
         requests.post(
             f"https://ntfy.sh/{NTFY_TOPIC}",
             data=bericht.encode("utf-8"),
             headers={
-                "Title": f"Dune: Part Three - {DATUM[0]}",
+                "Title": f"Dune: Part Three - Check",
                 "Click": URL,
                 "Tags": "clapper,ticket",
             },
