@@ -1,0 +1,1 @@
+playwright codegen --user-data-dir=./chrome_profile --channel=chrome https://www.kinepolis.be/nl/films/dune-part-three/HO00013472/
