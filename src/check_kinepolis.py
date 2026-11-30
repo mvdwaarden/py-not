@@ -12,15 +12,17 @@ PROFILE_DIR = "./chrome_profile"
 def check_voorstellingen():
     gevonden = False
     with sync_playwright() as p:
-        context = p.chromium.launch_persistent_context(
-            user_data_dir="./chrome_profile",
-            channel="chrome",
+        browser = p.chromium.launch(
             headless=False,
-            locale="nl-BE",
             ignore_default_args=["--enable-automation"],
             args=["--disable-blink-features=AutomationControlled"],
         )
-        page = context.pages[0] if context.pages else context.new_page()
+        context = browser.new_context(
+            storage_state="./state/kinepolis_state.json",
+            locale="nl-BE",
+            timezone_id="Europe/Brussels",
+        )
+        page = context.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=60000)
         #page.pause()
         # Pauses execution and opens the Playwright Inspector
@@ -29,6 +31,7 @@ def check_voorstellingen():
             page.get_by_role("button", name="Scroll next").click(click_count=5)
             tab = page.get_by_role("tab", name=DATUM[0])
             gevonden = tab and tab.count() > 0
+            #context.storage_state(path="kinepolis_state.json")
         except Exception as e:
             page.screenshot(path="error_screenshot.png", full_page=True)
             print("Pagina titel was:", page.title())
