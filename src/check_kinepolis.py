@@ -5,26 +5,45 @@ from pathlib import Path
 import sys
 
 URL = "https://www.kinepolis.be/nl/films/dune-part-three/HO00013472/"
-#DATUM = ["za 16 jan"]
-DATUM = ["di 5 jan"]
+DATUM = ["za 16 jan"]
+#DATUM = ["di 5 jan"]
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "dune-kinepolis-check-9821")
 
 def get_state_path() -> Path:
-    # 1. Als je ./dist/check_kinepolis vanuit je projectmap draait
-    cwd_state = Path.cwd() / "state" / "kinepolis_state.json"
-    if cwd_state.exists():
-        return cwd_state
-
-    # 2. Projectmap (1 niveau boven dist/ bij PyInstaller, of map van het script)
-    base_dir = (
-        Path(sys.executable).resolve().parent.parent
+    # Ankerpunt: de executable (bij PyInstaller) of het .py-bestand
+    anker = (
+        Path(sys.executable).resolve()
         if getattr(sys, "frozen", False)
-        else Path(__file__).resolve().parent
+        else Path(__file__).resolve()
     )
-    return base_dir / "state" / "kinepolis_state.json"
+
+    # Verzamel alle bovenliggende mappen van werkmap én script/executable
+    kandidaten = []
+    for basis in (Path.cwd().resolve(), anker.parent):
+        for map_pad in (basis, *basis.parents):
+            if map_pad == Path("/"):
+                break
+            if map_pad not in kandidaten:
+                kandidaten.append(map_pad)
+
+    # 1. Zoek naar een bestaand state/kinepolis_state.json bestand
+    for map_pad in kandidaten:
+        state_file = map_pad / "state" / "kinepolis_state.json"
+        if state_file.exists():
+            return state_file
+
+    # 2. Bestaat het bestand nog niet? Zoek dan een bestaande 'state'-map
+    for map_pad in kandidaten:
+        state_dir = map_pad / "state"
+        if state_dir.is_dir():
+            return state_dir / "kinepolis_state.json"
+
+    # 3. Fallback als de executable verplaatst is en er geen 'state'-map boven ligt
+    return Path.home() / "kinepolis_state" / "kinepolis_state.json"
 
 
 STATE_PATH = get_state_path()
+print(f"[DEBUG] State-pad: {STATE_PATH} (gevonden: {STATE_PATH.exists()})")
 
 def check_voorstellingen():
     gevonden = False
