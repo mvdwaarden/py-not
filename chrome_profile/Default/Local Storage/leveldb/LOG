@@ -1,9 +1,0 @@
-2026/11/30-21:12:50.919 78625 Reusing MANIFEST /Users/mando/Documents/projects/py-not/chrome_profile/Default/Local Storage/leveldb/MANIFEST-000001
-2026/11/30-21:12:50.919 78625 Recovering log #58
-2026/11/30-21:12:50.921 78625 Level-0 table #60: started
-2026/11/30-21:12:50.927 78625 Level-0 table #60: 363287 bytes OK
-2026/11/30-21:12:50.927 78625 Recovering log #59
-2026/11/30-21:12:50.927 78625 Reusing old log /Users/mando/Documents/projects/py-not/chrome_profile/Default/Local Storage/leveldb/000059.log 
-2026/11/30-21:12:50.929 78625 Delete type=0 #58
-2026/11/30-21:12:53.639 78625 Level-0 table #62: started
-2026/11/30-21:12:53.659 78625 Level-0 table #62: 363246 bytes OK
