@@ -2,6 +2,7 @@ import os
 import requests
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+import sys
 
 URL = "https://www.kinepolis.be/nl/films/dune-part-three/HO00013472/"
 #DATUM = ["za 16 jan"]
