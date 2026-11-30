@@ -15,13 +15,22 @@ def check_voorstellingen():
         browser = p.chromium.launch(
             headless=False,
             ignore_default_args=["--enable-automation"],
-            args=["--disable-blink-features=AutomationControlled"],
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+            ],
         )
         context = browser.new_context(
             storage_state="./state/kinepolis_state.json",
             locale="nl-BE",
             timezone_id="Europe/Brussels",
+            viewport={"width": 1280, "height": 960},
+            user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
         )
+
+        # Verberg navigator.webdriver extra goed
+        context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = context.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=60000)
         #page.pause()
