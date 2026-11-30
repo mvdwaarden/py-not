@@ -1,12 +1,29 @@
 import os
 import requests
 from playwright.sync_api import sync_playwright
+from pathlib import Path
 
 URL = "https://www.kinepolis.be/nl/films/dune-part-three/HO00013472/"
 #DATUM = ["za 16 jan"]
 DATUM = ["di 5 jan"]
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "dune-kinepolis-check-9821")
 
+def get_state_path() -> Path:
+    # 1. Als je ./dist/check_kinepolis vanuit je projectmap draait
+    cwd_state = Path.cwd() / "state" / "kinepolis_state.json"
+    if cwd_state.exists():
+        return cwd_state
+
+    # 2. Projectmap (1 niveau boven dist/ bij PyInstaller, of map van het script)
+    base_dir = (
+        Path(sys.executable).resolve().parent.parent
+        if getattr(sys, "frozen", False)
+        else Path(__file__).resolve().parent
+    )
+    return base_dir / "state" / "kinepolis_state.json"
+
+
+STATE_PATH = get_state_path()
 
 def check_voorstellingen():
     gevonden = False
@@ -24,7 +41,7 @@ def check_voorstellingen():
 
         state_pad = "./state/kinepolis_state.json"
         context = browser.new_context(
-            storage_state=state_pad if os.path.exists(state_pad) else None,
+            storage_state=str(STATE_PATH) if STATE_PATH.exists() else None,
             locale="nl-BE",
             timezone_id="Europe/Brussels",
             viewport={"width": 1280, "height": 960},
