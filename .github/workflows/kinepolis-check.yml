@@ -19,8 +19,6 @@ jobs:
         run: |
           pip install playwright requests
           playwright install chromium --with-deps
-      - name: Herstel Kinepolis browser-sessie
-        run: echo '${{ secrets.KINEPOLIS_STATE }}' > kinepolis_state.json
       - name: Controleer Kinepolis pagina
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
