@@ -1,0 +1,24 @@
+name: Check Kinepolis Dune Part Three
+
+on:
+  schedule:
+    # Draait elke dag om 08:00 UTC (09:00 Belgische wintertijd)
+    - cron: '0 8 * * *'
+  workflow_dispatch: # Maakt handmatig testen mogelijk
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer Playwright en dependencies
+        run: |
+          pip install playwright requests
+          playwright install chromium
+      - name: Controleer Kinepolis pagina
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python check_kinepolis.py
