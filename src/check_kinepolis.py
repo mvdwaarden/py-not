@@ -24,10 +24,16 @@ def check_voorstellingen():
         page.goto(URL, wait_until="domcontentloaded", timeout=60000)
         #page.pause()
         # Pauses execution and opens the Playwright Inspector
-        page.get_by_role("button", name="Bekijk voorstellingsuren").click()
-        page.get_by_role("button", name="Scroll next").click(click_count=5)
-        tab = page.get_by_role("tab", name=DATUM[0])
-        gevonden = tab and tab.count() > 0
+        try:
+            page.get_by_role("button", name="Bekijk voorstellingsuren").click(timeout=15000)
+            page.get_by_role("button", name="Scroll next").click(click_count=5)
+            tab = page.get_by_role("tab", name=DATUM[0])
+            gevonden = tab and tab.count() > 0
+        except Exception as e:
+            page.screenshot(path="error_screenshot.png", full_page=True)
+            print("Pagina titel was:", page.title())
+            raise e
+
 
     if gevonden:
         bericht = f"Nieuwe voorstellingen gevonden op Kinepolis ({DATUM[0]})!"
