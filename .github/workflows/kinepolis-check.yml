@@ -21,4 +21,4 @@ jobs:
       - name: Controleer Kinepolis pagina
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python check_kinepolis.py
+        run: python src/check_kinepolis.py
