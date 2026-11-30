@@ -3,7 +3,8 @@ import requests
 from playwright.sync_api import sync_playwright
 
 URL = "https://www.kinepolis.be/nl/films/dune-part-three/HO00013472/"
-DATUM = ["za 16 jan"]
+#DATUM = ["za 16 jan"]
+DATUM = ["di 5 jan"]
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "dune-kinepolis-check-9821")
 
 
@@ -11,6 +12,7 @@ def check_voorstellingen():
     gevonden = False
     with sync_playwright() as p:
         browser = p.chromium.launch(
+            channel="chrome",
             headless=False,
             ignore_default_args=["--enable-automation"],
             args=[
