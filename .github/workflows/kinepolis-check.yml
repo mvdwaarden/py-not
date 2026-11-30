@@ -11,14 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: Installeer Playwright en dependencies
         run: |
           pip install playwright requests
-          playwright install chromium
+          playwright install chromium --with-deps
+
       - name: Controleer Kinepolis pagina
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python src/check_kinepolis.py
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x960x24" python src/check_kinepolis.py
